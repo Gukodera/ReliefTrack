@@ -1,6 +1,7 @@
 import "server-only";
 import type { Claim, Household, HouseholdOption, Operation, OperationOption } from "./records";
 import type { requireSession } from "./auth";
+import type { DashboardHousehold, OperationStock } from "./dashboard";
 
 type DB = Awaited<ReturnType<typeof requireSession>>["db"];
 type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
@@ -34,15 +35,37 @@ export async function loadClaimData(db: DB) {
   const [households, operations, claims] = await Promise.all([
     readAll<HouseholdOption>((first, last) => db.from("households")
       .select("id, reference_code, head_of_household").order("id").range(first, last)),
-    readAll<OperationOption>((first, last) => db.rpc("claim_operation_options", {}, { get: true }).order("id").range(first, last)),
-    readAll<Claim>((first, last) => db.from("claims")
-      .select("id, operation_id, household_id, claimed_at").order("id").range(first, last))
+    listOperationOptions(db),
+    listClaims(db)
   ]);
 
   if (!households || !operations || !claims) return null;
   return {
     households: households.sort((a, b) => a.reference_code.localeCompare(b.reference_code)),
     operations: operations.sort((a, b) => b.operation_date.localeCompare(a.operation_date) || a.name.localeCompare(b.name)),
-    claims: claims.sort((a, b) => b.claimed_at.localeCompare(a.claimed_at))
+    claims
   };
+}
+
+function listOperationOptions(db: DB) {
+  return readAll<OperationOption>((first, last) => db.rpc("claim_operation_options", {}, { get: true }).order("id").range(first, last));
+}
+
+async function listClaims(db: DB) {
+  const claims = await readAll<Claim>((first, last) => db.from("claims")
+    .select("id, operation_id, household_id, claimed_at").order("id").range(first, last));
+  return claims?.sort((a, b) => b.claimed_at.localeCompare(a.claimed_at)) ?? null;
+}
+
+export async function loadDashboardData(db: DB) {
+  const [households, stock, claims] = await Promise.all([
+    readAll<DashboardHousehold>((first, last) => db.from("households")
+      .select("id, reference_code, purok").order("id").range(first, last)),
+    readAll<OperationStock>((first, last) =>
+      db.rpc("dashboard_operation_stock", {}, { get: true }).order("id").range(first, last)),
+    listClaims(db)
+  ]);
+  const operations = stock ?? await listOperationOptions(db);
+  if (!households || !operations || !claims) return null;
+  return { households, operations, claims, stock };
 }

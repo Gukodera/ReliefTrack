@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ModulePage({ params, searchParams }: Props) {
   const { module } = await params;
+  if (module === "pack-inventory") redirect("/#pack-inventory");
   const item = modules.find(entry => entry.slug === module);
   if (!item) notFound();
 
