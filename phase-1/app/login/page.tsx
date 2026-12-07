@@ -1,3 +1,4 @@
+import { PackageOpen } from "lucide-react";
 import { redirect } from "next/navigation";
 import { ActionForm } from "../../components/action-form";
 import { getSession } from "../../lib/auth";
@@ -13,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return <main className="login">
     <section className="panel">
-      <p className="phase">ReliefTrack</p>
+      <div className="brand"><span className="brand-icon"><PackageOpen size={22} aria-hidden /></span><span>ReliefTrack<small>Minda, Carmen</small></span></div>
       <h1>Sign in</h1>
       <p>Use the email and password issued for your staff or administrator account.</p>
       {signedOut === "1" && <p className="notice success" role="status">You are signed out.</p>}

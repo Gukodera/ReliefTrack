@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ClaimRecording } from "../../../../components/claim-recording";
 import { HouseholdRegistry } from "../../../../components/household-registry";
 import { OperationSetup } from "../../../../components/operation-setup";
@@ -25,6 +25,7 @@ export default async function ModulePage({ params, searchParams }: Props) {
   const { edit, deleted } = await searchParams;
 
   switch (module) {
+    case "dashboard": redirect("/");
     case "household-registry": {
       const rows = await listHouseholds(session.db);
       if (rows) return <HouseholdRegistry rows={rows} purok={session.profile.role === "staff" ? session.profile.assigned_purok : null}

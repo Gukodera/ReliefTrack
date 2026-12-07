@@ -1,3 +1,4 @@
+import { RecordCard } from "./record-card";
 import Link from "next/link";
 import { deleteOperation, saveOperation } from "../app/(workspace)/modules/actions";
 import { ActionForm } from "./action-form";
@@ -7,14 +8,15 @@ import { formatDate, maxPgInteger, operationsPath, type Operation } from "../lib
 export function OperationSetup({ rows, editId, deleted }: { rows: Operation[]; editId?: string; deleted: boolean }) {
   const editing = rows.find(row => row.id === editId);
 
-  return <section className="panel module-panel">
-    <h1>Relief Operation Setup</h1>
-    <p>Simulated data only · Administrator access</p>
+  return <section className="module-page">
+    <header className="page-heading">
+      <h1>Relief Operation Setup</h1>
+      <p>Manage distribution schedules and pack quantities.</p>
+    </header>
     {deleted && <p className="notice success" role="status">Operation deleted.</p>}
     {editId && !editing && <p className="notice error" role="alert">The operation is unavailable.</p>}
 
-    <div className="record-section">
-      <h2>{editing ? "Edit operation" : "Create a distribution operation"}</h2>
+    <RecordCard title={editing ? "Edit operation" : "Create a distribution operation"}>
       <ActionForm key={editing?.id ?? "new"} action={saveOperation}
         label={editing ? "Save changes" : "Create operation"} pendingLabel="Saving…">
         {editing && <input type="hidden" name="id" value={editing.id} />}
@@ -28,12 +30,11 @@ export function OperationSetup({ rows, editId, deleted }: { rows: Operation[]; e
         </div>
         {editing && <Link className="text-link" href={operationsPath}>Cancel edit</Link>}
       </ActionForm>
-    </div>
+    </RecordCard>
 
-    <div className="record-section">
-      <h2>Distribution operations</h2>
+    <RecordCard title="Distribution operations" count={rows.length}>
       {rows.length === 0 ? <p>No distribution operations yet.</p> :
-        <div className="table-scroll"><table>
+        <div className="table-scroll" role="region" aria-label="Distribution operations table" tabIndex={0}><table>
           <thead><tr>
             <th scope="col">Operation</th><th scope="col">Date</th><th scope="col">Source</th>
             <th scope="col">Items per pack</th><th scope="col">Packs received</th><th scope="col">Actions</th>
@@ -44,6 +45,6 @@ export function OperationSetup({ rows, editId, deleted }: { rows: Operation[]; e
             <td><RecordActions href={operationsPath} id={row.id} name={row.name} remove={deleteOperation} /></td>
           </tr>)}</tbody>
         </table></div>}
-    </div>
+    </RecordCard>
   </section>;
 }
