@@ -1,6 +1,6 @@
 # ReliefTrack
 
-ReliefTrack is an IT415 project for tracking relief goods distribution in Minda, Carmen. This phase adds email and password authentication, Admin staff provisioning, and purok-based access control. The household registry provides a read-only view for checking access. Distribution, claims, inventory, and reports remain module placeholders in this app.
+ReliefTrack is an IT415 project for tracking relief goods distribution in Minda, Carmen. This phase adds a household registry, Admin-only relief operation setup, and append-only claim recording to the authenticated workspace. Dashboard, pack inventory, and AI reporting remain module placeholders.
 
 ## Set up Supabase
 
@@ -24,6 +24,32 @@ ReliefTrack is an IT415 project for tracking relief goods distribution in Minda,
    values ('ADMIN_AUTH_USER_UUID', 'Administrator', 'admin');
    ```
 5. Sign in as Admin and open **Staff management** to create staff. The database trigger inserts the Staff profile with its assigned purok during account creation. Use identical purok labels in staff assignments and household rows.
+
+## Phase 3 claim recording
+
+Run the SQL below once in the project that has the Phase 2 schema, before starting the Phase 3 app. It exposes only the operation ID, name, and date to signed-in ReliefTrack accounts. Staff still cannot read the operation table directly or open its setup screen. Claims still use household RLS and the existing unique constraint on `(operation_id, household_id)`.
+
+```sql
+begin;
+
+create or replace function public.claim_operation_options()
+returns table (id uuid, name text, operation_date date)
+language sql stable security definer set search_path = ''
+as $$
+  select operation.id, operation.name, operation.operation_date
+  from public.relief_operations operation
+  where (select relieftrack_private.is_admin())
+    or (select relieftrack_private.staff_purok()) is not null
+$$;
+
+revoke all on function public.claim_operation_options() from public, anon, authenticated;
+grant execute on function public.claim_operation_options() to authenticated;
+notify pgrst, 'reload schema';
+
+commit;
+```
+
+Use fictional records for testing. For example, register a fictional household with reference `SIM-001`, create two simulated operations as Admin, and record one claim in each operation as Staff. Select the first pair a second time to check the duplicate message. Delete unclaimed records to check deletion. A household or operation with a recorded claim retains its claim history and the database rejects deletion.
 
 ## Run locally
 
@@ -49,4 +75,4 @@ Copy `.env.example` to the Git-ignored `.env.local` and set its values. Use a te
 
 ## Vercel
 
-The [deployed Phase 1 shell](https://relieftrack-phase-1.vercel.app) is an earlier snapshot. For a deployment of this phase, use `phase-1` as the Root Directory and configure the three environment variables for the target environment. Keep `SUPABASE_SECRET_KEY` in Vercel's sensitive environment settings.
+For the [Vercel project](https://relieftrack-phase-1.vercel.app), use `phase-1` as the Root Directory and configure the three environment variables for the target environment. Keep `SUPABASE_SECRET_KEY` in Vercel's sensitive environment settings.
