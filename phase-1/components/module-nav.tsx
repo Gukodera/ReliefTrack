@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, CalendarDays, ClipboardCheck, LayoutGrid, Sparkles, UserCog, UsersRound } from "lucide-react";
+import { CalendarDays, ClipboardCheck, LayoutGrid, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { modules } from "../lib/modules";
 
 const moduleIcons = {
@@ -10,7 +10,6 @@ const moduleIcons = {
   "household-registry": UsersRound,
   "relief-operations": CalendarDays,
   claims: ClipboardCheck,
-  "pack-inventory": Boxes,
   "ai-report": Sparkles
 };
 

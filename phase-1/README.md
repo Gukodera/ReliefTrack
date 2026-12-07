@@ -1,6 +1,6 @@
 # ReliefTrack
 
-ReliefTrack is an IT415 project for tracking relief goods distribution in Minda, Carmen. This phase adds a household registry, Admin-only relief operation setup, and append-only claim recording to the authenticated workspace. Dashboard, pack inventory, and AI reporting remain module placeholders.
+ReliefTrack is an IT415 project for tracking relief goods distribution in Minda, Carmen. The authenticated workspace includes a household registry, Admin-only relief operation setup, append-only claim recording, and a dashboard with computed pack inventory.
 
 ## Set up Supabase
 
@@ -50,6 +50,12 @@ commit;
 ```
 
 Use fictional records for testing. For example, register a fictional household with reference `SIM-001`, create two simulated operations as Admin, and record one claim in each operation as Staff. Select the first pair a second time to check the duplicate message. Delete unclaimed records to check deletion. A household or operation with a recorded claim retains its claim history and the database rejects deletion.
+
+## Phase 4 dashboard and pack inventory
+
+After completing the Phase 3 setup, run [phase-4-dashboard.sql](supabase/phase-4-dashboard.sql) in the SQL Editor of the Supabase project used by the deployment. This adds a dashboard read function for shared stock totals using the existing stock calculation. Household and claim details continue to use row-level security.
+
+The dashboard uses Philippine time and selects the latest operation dated today or earlier. When only future operations exist, it shows the earliest upcoming operation. Coverage counts claims for the selected operation and respects the user's assigned purok. Inventory uses all claims for each operation because packs are shared among puroks. Each claim distributes one pack.
 
 ## Run locally
 
