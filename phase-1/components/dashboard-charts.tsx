@@ -1,5 +1,6 @@
 import { ChartLine, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { calendarDate } from "../lib/calendar";
+import { AggregateBars } from "./aggregate-bars";
 
 const weekday = new Intl.DateTimeFormat("en-PH", { weekday: "short", timeZone: "UTC" });
 const number = new Intl.NumberFormat("en-PH");
@@ -8,7 +9,6 @@ export function DashboardCharts({ puroks, days }: {
   puroks: { purok: string; claims: number }[];
   days: { date: string; count: number }[];
 }) {
-  const barMax = Math.max(1, ...puroks.map(group => group.claims));
   const lineMax = Math.max(1, ...days.map(day => day.count));
   const points = days.map(({ count }, index) => ({
     x: (index + 0.5) / days.length * 100,
@@ -21,13 +21,9 @@ export function DashboardCharts({ puroks, days }: {
         <div><h2 id="purok-claims-title">Claims by purok</h2><p>All recorded claims in your scope</p></div>
         <span className="metric-icon tone-blue"><ChartNoAxesColumnIncreasing size={19} aria-hidden /></span>
       </div>
-      {puroks.length ? <ul className="purok-bars">
-        {puroks.map(group => <li key={group.purok}>
-          <span>{group.purok}</span>
-          <div className="purok-bar-track" aria-hidden><span style={{ width: (group.claims / barMax * 100) + "%" }} /></div>
-          <strong>{number.format(group.claims)}<span className="visually-hidden"> claims</span></strong>
-        </li>)}
-      </ul> : <p className="dashboard-empty">No registered households in your scope.</p>}
+      <AggregateBars empty="No registered households in your scope." bars={puroks.map(group => ({
+        label: group.purok, segments: [{ label: "claims", value: group.claims }],
+      }))} />
     </section>
     <section className="dashboard-card" aria-labelledby="activity-title">
       <div className="dashboard-card-heading">

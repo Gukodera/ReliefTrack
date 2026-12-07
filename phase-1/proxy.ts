@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
     signedIn = Boolean(data?.claims.sub);
   }
 
-  if (!signedIn && request.nextUrl.pathname !== "/login") {
+  if (!signedIn && !["/login", "/api/report"].includes(request.nextUrl.pathname)) {
     const redirect = NextResponse.redirect(new URL("/login", request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     response = redirect;

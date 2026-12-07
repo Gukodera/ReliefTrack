@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { ClaimRecording } from "../../../../components/claim-recording";
 import { HouseholdRegistry } from "../../../../components/household-registry";
 import { OperationSetup } from "../../../../components/operation-setup";
+import { ReportWorkspace } from "../../../../components/report-workspace";
 import type { RecordView } from "../../../../components/records-workspace";
 import { requireAdmin, requireSession } from "../../../../lib/auth";
 import { modules } from "../../../../lib/modules";
@@ -9,7 +10,7 @@ import { listHouseholds, listOperations, loadClaimData } from "../../../../lib/r
 
 type Props = {
   params: Promise<{ module: string }>;
-  searchParams: Promise<RecordView>;
+  searchParams: Promise<RecordView & { draft?: string; print?: string }>;
 };
 
 export async function generateMetadata({ params }: Props) {
@@ -44,11 +45,7 @@ export default async function ModulePage({ params, searchParams }: Props) {
       if (data) return <ClaimRecording {...data} view={view} />;
       break;
     }
-    default:
-      return <section className="panel">
-        <h1>{item.label}</h1>
-        <p>This module is reserved for a later phase.</p>
-      </section>;
+    case "ai-report": return <ReportWorkspace session={session} draftId={view.draft} print={view.print === "1"} />;
   }
 
   return <section className="panel">
