@@ -1,27 +1,30 @@
-import Link from "next/link";
+import { RecordCard } from "./record-card";
+import { RecordFeedback, RecordsList, WorkspaceHeading, recordsPage, type RecordView } from "./records-workspace";
 import { deleteHousehold, saveHousehold } from "../app/(workspace)/modules/actions";
 import { ActionForm } from "./action-form";
 import { RecordActions } from "./record-actions";
 import { householdsPath, maxPgInteger, sectors, type Household } from "../lib/records";
 
-export function HouseholdRegistry({ rows, editId, deleted, purok }: {
+export function HouseholdRegistry({ rows, view, purok }: {
   rows: Household[];
-  editId?: string;
-  deleted: boolean;
+  view: RecordView;
   purok: string | null;
 }) {
-  const editing = rows.find(row => row.id === editId);
+  const editing = rows.find(row => row.id === view.edit);
 
-  return <section className="panel module-panel">
-    <h1>Household Registry</h1>
-    <p>Simulated data only · {purok ?? "All puroks"}</p>
-    {deleted && <p className="notice success" role="status">Household deleted.</p>}
-    {editId && !editing && <p className="notice error" role="alert">The household is unavailable.</p>}
+  const editor = view.new === "1" || Boolean(view.edit);
+  const page = recordsPage(rows, view, (row, query) =>
+    [row.reference_code, row.head_of_household, row.purok, row.address].some(value => value.toLocaleLowerCase().includes(query)));
 
-    <div className="record-section">
-      <h2>{editing ? "Edit household" : "Register a household"}</h2>
+  return <section className="module-page records-workspace">
+    <WorkspaceHeading title={editor ? (view.edit ? "Edit household" : "Register a household") : "Household Registry"}
+      subtitle={(purok ? "Assigned purok · " + purok : "All puroks") + " · Simulated data only"}
+      href={householdsPath} addLabel="Register household" editor={editor} />
+    <RecordFeedback view={view} name="Household" created="Household registered." />
+    {view.edit && !editing ? <p className="notice error" role="alert">The household is unavailable.</p> :
+      editor ? <RecordCard title="Household details">
       <ActionForm key={editing?.id ?? "new"} action={saveHousehold}
-        label={editing ? "Save changes" : "Register household"} pendingLabel="Saving…">
+        label={editing ? "Save changes" : "Register household"} pendingLabel="Saving…" cancelHref={householdsPath}>
         {editing && <input type="hidden" name="id" value={editing.id} />}
         <div className="record-fields">
           <label>Reference code<input name="reference_code" required maxLength={64} defaultValue={editing?.reference_code} /></label>
@@ -33,24 +36,20 @@ export function HouseholdRegistry({ rows, editId, deleted, purok }: {
             {sectors.map(sector => <option key={sector.value} value={sector.value}>{sector.label}</option>)}
           </select></label>
         </div>
-        {editing && <Link className="text-link" href={householdsPath}>Cancel edit</Link>}
       </ActionForm>
-    </div>
-
-    <div className="record-section">
-      <h2>Registered households</h2>
-      {rows.length === 0 ? <p>No registered households in your scope.</p> :
-        <div className="table-scroll"><table>
+    </RecordCard> :
+    <RecordsList title="Registered households" href={householdsPath} placeholder="Search households" empty="No registered households in your scope." page={page}>
+        <div className="table-scroll" role="region" aria-label="Registered households table" tabIndex={0}><table>
           <thead><tr>
             <th scope="col">Reference</th><th scope="col">Head of household</th><th scope="col">Purok</th>
             <th scope="col">Address</th><th scope="col">Size</th><th scope="col">Sector</th><th scope="col">Actions</th>
           </tr></thead>
-          <tbody>{rows.map(row => <tr key={row.id}>
+          <tbody>{page.entries.map(row => <tr key={row.id}>
             <th scope="row">{row.reference_code}</th><td>{row.head_of_household}</td><td>{row.purok}</td>
-            <td>{row.address}</td><td>{row.household_size}</td><td>{sectors.find(sector => sector.value === row.sector_tag)?.label}</td>
+            <td>{row.address}</td><td>{row.household_size}</td><td><span className="sector-tag">{sectors.find(sector => sector.value === row.sector_tag)?.label}</span></td>
             <td><RecordActions href={householdsPath} id={row.id} name={row.reference_code} remove={deleteHousehold} /></td>
           </tr>)}</tbody>
-        </table></div>}
-    </div>
+        </table></div>
+    </RecordsList>}
   </section>;
 }

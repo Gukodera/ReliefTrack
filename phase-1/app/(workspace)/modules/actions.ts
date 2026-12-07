@@ -62,7 +62,8 @@ export async function saveHousehold(_previous: ActionResult, form: FormData): Pr
   if (!data) return failed("The household is unavailable.");
   revalidatePath(householdsPath);
   revalidatePath(claimsPath);
-  return { kind: "success", message: id ? "Household updated." : "Household registered." };
+  revalidatePath("/");
+  redirect(householdsPath + "?saved=" + (id ? "updated" : "created"));
 }
 
 export async function deleteHousehold(_previous: ActionResult, form: FormData): Promise<ActionResult> {
@@ -74,6 +75,7 @@ export async function deleteHousehold(_previous: ActionResult, form: FormData): 
   if (!data) return failed("The household is unavailable.");
   revalidatePath(householdsPath);
   revalidatePath(claimsPath);
+  revalidatePath("/");
   redirect(householdsPath + "?deleted=1");
 }
 
@@ -99,7 +101,8 @@ export async function saveOperation(_previous: ActionResult, form: FormData): Pr
   if (!data) return failed("The operation is unavailable.");
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
-  return { kind: "success", message: id ? "Operation updated." : "Operation created." };
+  revalidatePath("/");
+  redirect(operationsPath + "?saved=" + (id ? "updated" : "created"));
 }
 
 export async function deleteOperation(_previous: ActionResult, form: FormData): Promise<ActionResult> {
@@ -111,6 +114,7 @@ export async function deleteOperation(_previous: ActionResult, form: FormData): 
   if (!data) return failed("The operation is unavailable.");
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
+  revalidatePath("/");
   redirect(operationsPath + "?deleted=1");
 }
 
@@ -127,5 +131,6 @@ export async function recordClaim(_previous: ActionResult, form: FormData): Prom
   }
   if (error) return databaseError(error, "The claim could not be recorded.");
   revalidatePath(claimsPath);
+  revalidatePath("/");
   return { kind: "success", message: "Claim recorded." };
 }

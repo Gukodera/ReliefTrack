@@ -1,14 +1,15 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ClaimRecording } from "../../../../components/claim-recording";
 import { HouseholdRegistry } from "../../../../components/household-registry";
 import { OperationSetup } from "../../../../components/operation-setup";
+import type { RecordView } from "../../../../components/records-workspace";
 import { requireAdmin, requireSession } from "../../../../lib/auth";
 import { modules } from "../../../../lib/modules";
 import { listHouseholds, listOperations, loadClaimData } from "../../../../lib/record-data";
 
 type Props = {
   params: Promise<{ module: string }>;
-  searchParams: Promise<{ edit?: string; deleted?: string }>;
+  searchParams: Promise<RecordView>;
 };
 
 export async function generateMetadata({ params }: Props) {
@@ -22,23 +23,24 @@ export default async function ModulePage({ params, searchParams }: Props) {
   if (!item) notFound();
 
   const session = module === "relief-operations" ? await requireAdmin() : await requireSession();
-  const { edit, deleted } = await searchParams;
+  const view = await searchParams;
 
   switch (module) {
+    case "dashboard": redirect("/");
     case "household-registry": {
       const rows = await listHouseholds(session.db);
       if (rows) return <HouseholdRegistry rows={rows} purok={session.profile.role === "staff" ? session.profile.assigned_purok : null}
-        editId={edit} deleted={deleted === "1"} />;
+        view={view} />;
       break;
     }
     case "relief-operations": {
       const rows = await listOperations(session.db);
-      if (rows) return <OperationSetup rows={rows} editId={edit} deleted={deleted === "1"} />;
+      if (rows) return <OperationSetup rows={rows} view={view} />;
       break;
     }
     case "claims": {
       const data = await loadClaimData(session.db);
-      if (data) return <ClaimRecording {...data} />;
+      if (data) return <ClaimRecording {...data} view={view} />;
       break;
     }
     default:
