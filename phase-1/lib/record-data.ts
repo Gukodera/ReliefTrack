@@ -1,0 +1,48 @@
+import "server-only";
+import type { Claim, Household, HouseholdOption, Operation, OperationOption } from "./records";
+import type { requireSession } from "./auth";
+
+type DB = Awaited<ReturnType<typeof requireSession>>["db"];
+type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+
+async function readAll<T>(query: (first: number, last: number) => Page<T>) {
+  const rows: T[] = [];
+  const pageSize = 500;
+
+  for (let first = 0; ; first += pageSize) {
+    const { data, error } = await query(first, first + pageSize - 1);
+    if (error || !data) return null;
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}
+
+export async function listHouseholds(db: DB) {
+  const rows = await readAll<Household>((first, last) => db.from("households")
+    .select("id, reference_code, head_of_household, purok, address, household_size, sector_tag")
+    .order("id").range(first, last));
+  return rows?.sort((a, b) => a.reference_code.localeCompare(b.reference_code)) ?? null;
+}
+
+export async function listOperations(db: DB) {
+  const rows = await readAll<Operation>((first, last) => db.from("relief_operations")
+    .select("id, name, operation_date, source, items_per_pack, packs_received").order("id").range(first, last));
+  return rows?.sort((a, b) => b.operation_date.localeCompare(a.operation_date) || a.name.localeCompare(b.name)) ?? null;
+}
+
+export async function loadClaimData(db: DB) {
+  const [households, operations, claims] = await Promise.all([
+    readAll<HouseholdOption>((first, last) => db.from("households")
+      .select("id, reference_code, head_of_household").order("id").range(first, last)),
+    readAll<OperationOption>((first, last) => db.rpc("claim_operation_options", {}, { get: true }).order("id").range(first, last)),
+    readAll<Claim>((first, last) => db.from("claims")
+      .select("id, operation_id, household_id, claimed_at").order("id").range(first, last))
+  ]);
+
+  if (!households || !operations || !claims) return null;
+  return {
+    households: households.sort((a, b) => a.reference_code.localeCompare(b.reference_code)),
+    operations: operations.sort((a, b) => b.operation_date.localeCompare(a.operation_date) || a.name.localeCompare(b.name)),
+    claims: claims.sort((a, b) => b.claimed_at.localeCompare(a.claimed_at))
+  };
+}

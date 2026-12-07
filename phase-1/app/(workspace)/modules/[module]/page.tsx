@@ -1,41 +1,55 @@
 import { notFound } from "next/navigation";
+import { ClaimRecording } from "../../../../components/claim-recording";
+import { HouseholdRegistry } from "../../../../components/household-registry";
+import { OperationSetup } from "../../../../components/operation-setup";
 import { requireAdmin, requireSession } from "../../../../lib/auth";
 import { modules } from "../../../../lib/modules";
+import { listHouseholds, listOperations, loadClaimData } from "../../../../lib/record-data";
 
-type Props = { params: Promise<{ module: string }> };
+type Props = {
+  params: Promise<{ module: string }>;
+  searchParams: Promise<{ edit?: string; deleted?: string }>;
+};
 
 export async function generateMetadata({ params }: Props) {
   const { module } = await params;
   return { title: modules.find(item => item.slug === module)?.label };
 }
 
-export default async function ModulePage({ params }: Props) {
+export default async function ModulePage({ params, searchParams }: Props) {
   const { module } = await params;
   const item = modules.find(entry => entry.slug === module);
   if (!item) notFound();
 
-  const session = item.slug === "relief-operations" ? await requireAdmin() : await requireSession();
-  if (item.slug !== "household-registry") return <section className="panel">
-    <h1>{item.label}</h1>
-    <p>This module is reserved for a later phase.</p>
-  </section>;
+  const session = module === "relief-operations" ? await requireAdmin() : await requireSession();
+  const { edit, deleted } = await searchParams;
 
-  const { data, error } = await session.db.from("households")
-    .select("id, reference_code, head_of_household, purok").order("reference_code");
-  if (error) return <section className="panel">
-    <h1>{item.label}</h1>
-    <p className="notice error" role="alert">The household registry could not be loaded.</p>
-  </section>;
+  switch (module) {
+    case "household-registry": {
+      const rows = await listHouseholds(session.db);
+      if (rows) return <HouseholdRegistry rows={rows} purok={session.profile.role === "staff" ? session.profile.assigned_purok : null}
+        editId={edit} deleted={deleted === "1"} />;
+      break;
+    }
+    case "relief-operations": {
+      const rows = await listOperations(session.db);
+      if (rows) return <OperationSetup rows={rows} editId={edit} deleted={deleted === "1"} />;
+      break;
+    }
+    case "claims": {
+      const data = await loadClaimData(session.db);
+      if (data) return <ClaimRecording {...data} />;
+      break;
+    }
+    default:
+      return <section className="panel">
+        <h1>{item.label}</h1>
+        <p>This module is reserved for a later phase.</p>
+      </section>;
+  }
 
   return <section className="panel">
     <h1>{item.label}</h1>
-    <p>{session.profile.role === "admin" ? "All puroks" : session.profile.assigned_purok}</p>
-    {data.length === 0 ? <p>No registered households in your scope.</p> :
-      <div className="table-scroll"><table>
-        <thead><tr><th scope="col">Reference</th><th scope="col">Head of household</th><th scope="col">Purok</th></tr></thead>
-        <tbody>{data.map(household => <tr key={household.id}>
-          <td>{household.reference_code}</td><td>{household.head_of_household}</td><td>{household.purok}</td>
-        </tr>)}</tbody>
-      </table></div>}
+    <p className="notice error" role="alert">The records could not be loaded. Reload the page to try again.</p>
   </section>;
 }
