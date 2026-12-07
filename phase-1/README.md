@@ -57,6 +57,15 @@ After completing the Phase 3 setup, run [phase-4-dashboard.sql](supabase/phase-4
 
 The dashboard uses Philippine time and selects the latest operation dated today or earlier. When only future operations exist, it shows the earliest upcoming operation. Coverage counts claims for the selected operation and respects the user's assigned purok. Inventory uses all claims for each operation because packs are shared among puroks. Each claim distributes one pack.
 
+## Phase 5 AI Report
+
+1. Run [phase-5-reports.sql](supabase/phase-5-reports.sql) in the Supabase project used by the app. It enables the existing scoped totals and staff verification functions.
+2. Set the server variables `GEMINI_API_KEY` and `SUPABASE_SECRET_KEY` in the deployment environment or in the ignored local `.env.local` file. The Gemini key must have access to `gemini-2.5-flash-lite`.
+3. In **AI Report**, choose an operation and generate a draft. Staff report on their assigned purok. An Admin can generate a draft for a selected purok for that purok’s staff to review.
+4. After an assigned Staff member clicks **Mark verified**, use **Export CSV** for the verified text and chart data or **Print / Save PDF** for the verified text and rendered charts.
+
+The summary uses a saved snapshot of purok household totals and operation-wide pack totals. The Gemini request contains only counts. Operation and purok labels stay in ReliefTrack. The route accepts narrative sentences only when they exactly match the database totals.
+
 ## Run locally
 
 Use Node.js 22.11 or newer in the 22.x release line. From the repository root:

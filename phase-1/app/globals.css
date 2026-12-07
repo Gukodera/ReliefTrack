@@ -429,3 +429,33 @@ tbody th, td { overflow-wrap: anywhere; }
   .dashboard-table, .dashboard-table thead th { font-size: .72rem; }
   .dashboard-table :is(th, td) { padding-inline: 3px; }
 }
+
+
+.purok-bar-track { display: flex; }
+.purok-bar-track .bar-secondary { background: #a798da; }
+.bar-values { display: grid; gap: 2px; text-align: right; }
+.report-document { display: grid; gap: 15px; min-width: 0; }
+.report-document .purok-bars li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.report-narrative { margin: 14px 0; color: #182744; line-height: 1.65; }
+.report-dates { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: .78rem; }
+.report-dates div { display: flex; gap: 6px; }
+.report-dates dt { color: var(--muted); }
+.report-dates dd { margin: 0; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.report-review p, .report-print-heading p { margin-top: 8px; }
+.report-list { display: grid; gap: 3px; margin: 10px 0 0; padding: 0; list-style: none; }
+.report-list a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 7px 9px; border-radius: 8px; overflow-wrap: anywhere; }
+.report-list a:hover, .report-list a[aria-current] { background: var(--blue-soft); }
+.report-list a span:first-child { font-weight: 650; }
+.report-list a span:nth-child(2) { font-size: .8rem; color: var(--muted); }
+.report-print-page { max-width: 960px; }
+.report-print-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+@media print {
+  body:has(.report-page) { background: white; }
+  .shell:has(.report-page) { display: block; }
+  .shell:has(.report-page) :is(.workspace-bar, .sidebar, .report-controls, .report-review, .report-print-controls, .report-unverified) { display: none; }
+  .shell:has(.report-page) .workspace { padding: 0; }
+  .report-page .dashboard-card { box-shadow: none; break-inside: avoid; }
+  .report-page .dashboard-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .report-document .purok-bar-track { print-color-adjust: exact; -webkit-print-color-adjust: exact; border: 1px solid #bec6d7; }
+}

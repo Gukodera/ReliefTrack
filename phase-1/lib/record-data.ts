@@ -47,8 +47,14 @@ export async function loadClaimData(db: DB) {
   };
 }
 
-function listOperationOptions(db: DB) {
+export function listOperationOptions(db: DB) {
   return readAll<OperationOption>((first, last) => db.rpc("claim_operation_options", {}, { get: true }).order("id").range(first, last));
+}
+
+export async function listPuroks(db: DB) {
+  const rows = await readAll<{ purok: string }>((first, last) =>
+    db.from("households").select("purok").order("id").range(first, last));
+  return rows ? [...new Set(rows.map(row => row.purok))].sort((a, b) => a.localeCompare(b, "en-PH")) : null;
 }
 
 async function listClaims(db: DB) {
