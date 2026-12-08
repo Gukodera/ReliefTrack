@@ -1,7 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createProvisioningClient, requireAdmin } from "../../../../lib/auth";
 import type { ActionResult } from "../../../../components/action-form";
+import { puroksPath, staffPath } from "../../../../lib/records";
 
 export async function createStaff(_previous: ActionResult, form: FormData): Promise<ActionResult> {
   const { db } = await requireAdmin();
@@ -39,7 +42,7 @@ export async function createStaff(_previous: ActionResult, form: FormData): Prom
 
   if (!data.user) return { kind: "error", message: "Supabase did not confirm that the account was created." };
   const profile = await db.from("profiles").select("id").eq("id", data.user.id)
-    .eq("role", "staff").eq("assigned_purok", assigned_purok).maybeSingle();
+    .eq("role", "staff").maybeSingle();
   if (profile.error) {
     return { kind: "error", message: "The login was created, but its Staff profile could not be checked." };
   }
@@ -47,5 +50,7 @@ export async function createStaff(_previous: ActionResult, form: FormData): Prom
     return { kind: "error", message: "The login was created, but its Staff profile is missing. Run the Staff profile repair in Supabase before signing in." };
   }
 
-  return { kind: "success", message: "Staff account created." };
+  revalidatePath(staffPath);
+  revalidatePath(puroksPath);
+  redirect(staffPath + "?saved=created");
 }

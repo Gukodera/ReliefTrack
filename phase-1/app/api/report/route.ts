@@ -107,6 +107,7 @@ export async function POST(request: Request) {
     operation_id: input.operation,
     draft_text: JSON.stringify({ scope, narrative, totals }),
   }).select("id").single();
+  if (saveError?.code === "PT409") return problem("The report purok changed. Generate the draft again.", 409);
   return saveError || !draft ? problem("The generated draft could not be saved.", 500) : json({ id: draft.id }, 201);
 }
 

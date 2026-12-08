@@ -26,6 +26,7 @@ ReliefTrack is an IT415 project for tracking relief goods distribution in Minda,
 5. Run [purok-directory.sql](supabase/purok-directory.sql) before deploying the Purok Directory. It creates an Admin-only catalog and imports the exact labels already in household records and Staff profiles. If Staff profiles need repair, run the repair below first so their assignments are included.
 6. Sign in as Admin and open **Administration → Purok Directory** to add a purok. In **Staff management**, select it when creating a Staff account. Staff can then register households in their assigned purok.
 7. Run [household-registry-access.sql](supabase/household-registry-access.sql) to enable the read-only Admin Household Registry. Admins can search and review households across all puroks. Staff can add, edit, and delete records in their assigned purok, subject to the existing claim-history protections.
+8. Run [purok-renaming.sql](supabase/purok-renaming.sql) to enable **Rename** in the Purok Directory. It updates the name on linked household records, Staff assignments, and report scopes in one transaction.
 
 If Staff Management creates a login but sign-in asks for a ReliefTrack profile, run [repair-staff-profiles.sql](supabase/repair-staff-profiles.sql) in the SQL Editor for the Supabase project used by the app. It restores automatic profile creation and fills missing profiles for accounts with a name and purok already recorded by Staff Management. The staff member can then retry with the same email and password.
 
