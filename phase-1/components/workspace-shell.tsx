@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { ActionForm, type ActionResult } from "./action-form";
 import { ModuleNav } from "./module-nav";
 import { modules } from "../lib/modules";
+import { puroksPath, staffPath } from "../lib/records";
 
 export function WorkspaceShell({ fullName, admin, purok, signOut, children }: {
   fullName: string;
@@ -18,7 +19,8 @@ export function WorkspaceShell({ fullName, admin, purok, signOut, children }: {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const activeModule = modules.find(module => pathname === "/modules/" + module.slug);
-  const title = activeModule?.label ?? (pathname === "/admin/staff" ? "Staff management" :
+  const title = activeModule?.label ?? (pathname === staffPath ? "Staff management" :
+    pathname === puroksPath ? "Purok Directory" :
     pathname === "/access-denied" ? "Access denied" : "Dashboard");
   const initials = fullName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   const closeMenu = () => setMenuOpen(false);

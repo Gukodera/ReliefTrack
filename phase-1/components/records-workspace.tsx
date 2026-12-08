@@ -15,14 +15,14 @@ export function recordsPage<T>(rows: T[], view: RecordView, matches: (row: T, qu
 }
 
 export function WorkspaceHeading({ title, subtitle, href, addLabel, editor }: {
-  title: string; subtitle: string; href: string; addLabel: string; editor: boolean;
+  title: string; subtitle: string; href: string; addLabel?: string; editor: boolean;
 }) {
   return <header className="records-heading">
     <div>
       {editor && <Link className="dashboard-link back-link" href={href}><ArrowLeft size={16} aria-hidden />Back to records</Link>}
       <h1>{title}</h1><p>{subtitle}</p>
     </div>
-    {!editor && <Link className="primary-link" href={href + "?new=1"}><Plus size={18} aria-hidden />{addLabel}</Link>}
+    {!editor && addLabel && <Link className="primary-link" href={href + "?new=1"}><Plus size={18} aria-hidden />{addLabel}</Link>}
   </header>;
 }
 

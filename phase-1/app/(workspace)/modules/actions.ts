@@ -40,15 +40,17 @@ function databaseError(error: { code: string; message: string }, fallback: strin
 
 export async function saveHousehold(_previous: ActionResult, form: FormData): Promise<ActionResult> {
   const { db, profile } = await requireSession();
+  if (profile.role !== "staff") return failed("Only Staff can register or edit households.");
   const id = text(form, "id");
   const reference_code = text(form, "reference_code", 64).toUpperCase();
   const head_of_household = text(form, "head_of_household");
-  const purok = profile.role === "staff" ? profile.assigned_purok : text(form, "purok", 80);
+  const purok = profile.assigned_purok;
   const address = text(form, "address", 240);
   const household_size = integer(form, "household_size", 1);
   const sector_tag = text(form, "sector_tag");
 
-  if ((form.has("id") && !validId(id)) || !reference_code || !head_of_household || !purok || !address ||
+  if ((form.has("id") && !validId(id)) || !reference_code || !head_of_household ||
+      typeof purok !== "string" || !purok.trim() || !address ||
       household_size === null || !sectors.some(sector => sector.value === sector_tag)) {
     return failed("Complete the household fields using valid values.");
   }
@@ -67,7 +69,8 @@ export async function saveHousehold(_previous: ActionResult, form: FormData): Pr
 }
 
 export async function deleteHousehold(_previous: ActionResult, form: FormData): Promise<ActionResult> {
-  const { db } = await requireSession();
+  const { db, profile } = await requireSession();
+  if (profile.role !== "staff") return failed("Only Staff can delete households.");
   const id = text(form, "id");
   if (!validId(id)) return failed("Choose a valid household.");
   const { data, error } = await db.from("households").delete().eq("id", id).select("id").maybeSingle();

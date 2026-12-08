@@ -1,6 +1,8 @@
 export const householdsPath = "/modules/household-registry";
 export const operationsPath = "/modules/relief-operations";
 export const claimsPath = "/modules/claims";
+export const puroksPath = "/admin/puroks";
+export const staffPath = "/admin/staff";
 
 export const duplicateClaimMessage = "Household already served in this operation.";
 export const sectors = [
