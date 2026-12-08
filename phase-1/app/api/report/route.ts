@@ -2,7 +2,7 @@ import { createProvisioningClient, getSession } from "../../../lib/auth";
 import { findReport } from "../../../lib/report-data";
 import { isReportId, readTotals, reportCsv, type ReportTotals } from "../../../lib/reports";
 
-const modelUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
+const modelUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
 function json(data: object, status = 200) {
@@ -49,7 +49,6 @@ async function generateSummary(key: string, totals: ReportTotals) {
         contents: [{ parts: [{ text: JSON.stringify(aggregate) }] }],
         generationConfig: {
           maxOutputTokens: 280,
-          thinkingConfig: { thinkingBudget: 0 },
           responseMimeType: "application/json",
           responseJsonSchema: {
             type: "object",
@@ -65,7 +64,7 @@ async function generateSummary(key: string, totals: ReportTotals) {
     });
     if (!response.ok) {
       return problem(response.status === 404 || response.status === 403
-        ? "Gemini 2.5 Flash-Lite is unavailable for this key. Ask an Admin to check model access."
+        ? "Gemini 3.5 Flash-Lite is unavailable for this key. Ask an Admin to check model access."
         : "Gemini could not generate the report. Try again or ask an Admin to check the key.", 502);
     }
     const result = await response.json();

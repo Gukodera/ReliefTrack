@@ -59,8 +59,10 @@ The dashboard uses Philippine time and selects the latest operation dated today 
 
 ## Phase 5 AI Report
 
+Phase 5 originally targeted Gemini 2.5 Flash-Lite. Google restricts access to the 2.5 models to users who previously used them, so ReliefTrack now uses Gemini 3.5 Flash-Lite. [Google’s model access note](https://aistudio.google.com/docs/models/gemini-2.5-flash-lite)
+
 1. Run [phase-5-reports.sql](supabase/phase-5-reports.sql) in the Supabase project used by the app. It enables the existing scoped totals and staff verification functions.
-2. Set the server variables `GEMINI_API_KEY` and `SUPABASE_SECRET_KEY` in the deployment environment or in the ignored local `.env.local` file. The Gemini key must have access to `gemini-2.5-flash-lite`.
+2. Set the server variables `GEMINI_API_KEY` and `SUPABASE_SECRET_KEY` in the deployment environment or in the ignored local `.env.local` file. The Gemini key must have access to `gemini-3.5-flash-lite`.
 3. In **AI Report**, choose an operation and generate a draft. Staff report on their assigned purok. An Admin can generate a draft for a selected purok for that purok’s staff to review.
 4. After an assigned Staff member clicks **Mark verified**, use **Export CSV** for the verified text and chart data or **Print / Save PDF** for the verified text and rendered charts.
 
@@ -87,7 +89,8 @@ Copy `.env.example` to the Git-ignored `.env.local` and set its values. Use a te
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key or publishable key |
 | `SUPABASE_SECRET_KEY` | Server-only Supabase secret or legacy service-role key for provisioning staff |
+| `GEMINI_API_KEY` | Server-only key with access to Gemini 3.5 Flash-Lite for report generation |
 
 ## Vercel
 
-For the [Vercel project](https://relieftrack-phase-1.vercel.app), use `phase-1` as the Root Directory and configure the three environment variables for the target environment. Keep `SUPABASE_SECRET_KEY` in Vercel's sensitive environment settings.
+Use `phase-1` as the Root Directory in the Vercel project and configure the environment variables above for the target environment. Keep `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY` in Vercel's sensitive environment settings. [ReliefTrack](https://relieftrack-phase-1.vercel.app)
