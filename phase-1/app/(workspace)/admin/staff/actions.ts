@@ -10,7 +10,7 @@ function isStaffId(id: FormDataEntryValue | null): id is string {
 }
 
 export async function createStaff(_previous: ActionResult, form: FormData): Promise<ActionResult> {
-  const { db } = await requireAdmin();
+  const { db, profile: creator } = await requireAdmin();
 
   const full_name = String(form.get("full_name") ?? "").trim();
   const assigned_purok = form.get("assigned_purok");
@@ -35,7 +35,7 @@ export async function createStaff(_previous: ActionResult, form: FormData): Prom
 
   const { data, error } = await admin.auth.admin.createUser({
     email, password, email_confirm: true,
-    app_metadata: { relieftrack_staff: { full_name, assigned_purok } }
+    app_metadata: { relieftrack_staff: { full_name, assigned_purok }, relieftrack_created_by: creator.id }
   });
 
   if (error) {

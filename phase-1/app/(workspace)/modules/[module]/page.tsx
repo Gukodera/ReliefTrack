@@ -6,7 +6,7 @@ import { ReportWorkspace } from "../../../../components/report-workspace";
 import type { RecordView } from "../../../../components/records-workspace";
 import { requireAdmin, requireSession } from "../../../../lib/auth";
 import { modules } from "../../../../lib/modules";
-import { listHouseholds, listOperations, loadClaimData } from "../../../../lib/record-data";
+import { listAdminOperations, listHouseholds, loadClaimData } from "../../../../lib/record-data";
 
 type Props = {
   params: Promise<{ module: string }>;
@@ -36,7 +36,7 @@ export default async function ModulePage({ params, searchParams }: Props) {
       break;
     }
     case "relief-operations": {
-      const rows = await listOperations(session.db);
+      const rows = await listAdminOperations();
       if (rows) return <OperationSetup rows={rows} view={view} />;
       break;
     }

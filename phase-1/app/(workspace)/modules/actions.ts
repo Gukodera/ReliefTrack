@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { ActionResult } from "../../../components/action-form";
 import { requireAdmin, requireSession } from "../../../lib/auth";
+import { operationsCacheTag } from "../../../lib/record-data";
 import { claimsPath, duplicateClaimMessage, householdsPath, maxPgInteger, operationsPath, sectors } from "../../../lib/records";
 
 function text(form: FormData, name: string, maxLength = 160) {
@@ -101,6 +102,7 @@ export async function saveOperation(_previous: ActionResult, form: FormData): Pr
 
   if (error) return databaseError(error, "The operation could not be saved.");
   if (!data) return failed("The operation is unavailable.");
+  updateTag(operationsCacheTag);
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");
@@ -114,6 +116,7 @@ export async function deleteOperation(_previous: ActionResult, form: FormData): 
   const { data, error } = await db.from("relief_operations").delete().eq("id", id).select("id").maybeSingle();
   if (error) return databaseError(error, "The operation could not be deleted.");
   if (!data) return failed("The operation is unavailable.");
+  updateTag(operationsCacheTag);
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");

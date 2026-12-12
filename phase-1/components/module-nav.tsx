@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ClipboardCheck, LayoutGrid, MapPin, Sparkles, UserCog, UsersRound } from "lucide-react";
+import { Activity, CalendarDays, ClipboardCheck, LayoutGrid, MapPin, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { modules } from "../lib/modules";
-import { puroksPath, staffPath } from "../lib/records";
+import { activityPath, puroksPath, staffPath } from "../lib/records";
 
 const moduleIcons = {
   dashboard: LayoutGrid,
@@ -34,6 +34,9 @@ export function ModuleNav({ admin, onNavigate }: { admin: boolean; onNavigate: (
       </Link>
       <Link href={staffPath} aria-current={pathname === staffPath ? "page" : undefined} onClick={onNavigate}>
         <UserCog size={18} aria-hidden />Staff management
+      </Link>
+      <Link href={activityPath} aria-current={pathname === activityPath ? "page" : undefined} onClick={onNavigate}>
+        <Activity size={18} aria-hidden />Activity Log
       </Link>
     </>}
   </nav>;

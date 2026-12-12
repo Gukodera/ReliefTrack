@@ -3,6 +3,7 @@ export const operationsPath = "/modules/relief-operations";
 export const claimsPath = "/modules/claims";
 export const puroksPath = "/admin/puroks";
 export const staffPath = "/admin/staff";
+export const activityPath = "/admin/activity";
 
 export const duplicateClaimMessage = "Household already served in this operation.";
 export const sectors = [
