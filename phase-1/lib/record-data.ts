@@ -57,6 +57,19 @@ export async function listPuroks(db: DB) {
   return rows ? [...new Set(rows.map(row => row.purok))].sort((a, b) => a.localeCompare(b, "en-PH")) : null;
 }
 
+export async function listPurokDirectory(db: DB) {
+  const rows = await readAll<{ name: string }>((first, last) =>
+    db.from("puroks").select("name").order("name").range(first, last));
+  return rows?.map(row => row.name).sort((a, b) => a.localeCompare(b, "en-PH")) ?? null;
+}
+
+export async function listStaffAssignments(db: DB) {
+  const rows = await readAll<{ id: string; full_name: string; assigned_purok: string }>((first, last) =>
+    db.from("profiles").select("id, full_name, assigned_purok").eq("role", "staff")
+      .order("id").range(first, last));
+  return rows?.sort((a, b) => a.full_name.localeCompare(b.full_name, "en-PH")) ?? null;
+}
+
 async function listClaims(db: DB) {
   const claims = await readAll<Claim>((first, last) => db.from("claims")
     .select("id, operation_id, household_id, claimed_at").order("id").range(first, last));

@@ -31,8 +31,8 @@ export default async function ModulePage({ params, searchParams }: Props) {
     case "dashboard": redirect("/");
     case "household-registry": {
       const rows = await listHouseholds(session.db);
-      if (rows) return <HouseholdRegistry rows={rows} purok={session.profile.role === "staff" ? session.profile.assigned_purok : null}
-        view={view} />;
+      if (rows) return <HouseholdRegistry rows={rows} purok={session.profile.assigned_purok}
+        admin={session.profile.role === "admin"} view={view} />;
       break;
     }
     case "relief-operations": {
