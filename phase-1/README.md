@@ -1,11 +1,41 @@
 # ReliefTrack
 
-ReliefTrack is an IT415 project for tracking relief goods distribution in Minda, Carmen. The authenticated workspace includes a household registry, Admin-only relief operation setup, append-only claim recording, and a dashboard with computed pack inventory.
+ReliefTrack is an IT415 project for relief distribution in Minda, Carmen. It helps distribution teams check which households have been served, prevent duplicate claims, and reconcile packs received with packs handed out. The workspace uses simulated data for testing and demonstrations.
+
+## Users
+
+- **Admin** sets up puroks and relief operations, manages Staff access, and reviews records across all puroks. The Admin Household Registry is read-only.
+- **Staff** manage households and record claims in their assigned purok. They also review and verify AI report drafts for that purok.
+
+## Six features
+
+| Feature | What it does |
+| --- | --- |
+| Household Registry | Staff register, edit, and delete eligible household records in their purok. Admins can search and review the full registry. |
+| Relief Operation Setup | Admins manage distribution dates, sources, pack contents, and quantities received. |
+| Claim Recording | Records one claim per household per operation. PostgreSQL enforces both the duplicate rule and stock availability. |
+| Dashboard | Shows claim activity, per-purok household coverage, operation progress, and upcoming distributions. |
+| Pack Inventory | Computes received, distributed, and remaining packs for each operation on the dashboard. |
+| AI Report | Gemini summarizes aggregate totals. Staff verification unlocks CSV export and the charted print view. |
+
+## Data model
+
+| Table | Role in the workflow |
+| --- | --- |
+| `profiles` | Links Auth users to the Admin or Staff role, assigned purok, and access status. |
+| `households` | Stores registry details and the purok for each household. |
+| `relief_operations` | Stores dated distribution operations and the packs received. |
+| `claims` | Links a household and operation to the recording user. The unique pair `(operation_id, household_id)` blocks duplicates. |
+| `report_drafts` | Stores the generated summary, a snapshot of its aggregate totals, and staff verification. |
+| `puroks` | Provides the directory for staff assignments and household locations. |
+| `activity_logs` | Records changes across the workspace for Admin review. |
+
+Household and claim access follows the authenticated Staff member’s assigned purok. Pack stock is shared across the operation, with each claim consuming one pack. The [base schema](../README.md#supabase-schema) and the migrations below define the constraints and row-level policies.
 
 ## Set up Supabase
 
 1. Open a fresh Supabase project. In the SQL Editor, run the [Master Brief schema](../README.md#supabase-schema) from its `begin;` through `commit;`. It creates the five specified tables, the composite claim constraint, and RLS.
-2. Run the SQL below in the same SQL Editor before creating app accounts. It narrows the shared operation and aggregate reads from the full-app schema for this phase. Relief operations have no purok column, so only Admin can read them here. This phase does not use the two aggregate functions.
+2. Run the SQL below in the same SQL Editor before creating app accounts. Only Admin reads the operation table directly. The Phase 3–5 migrations expose scoped picker, inventory, and report data.
 
    ```sql
    begin;
@@ -23,7 +53,7 @@ ReliefTrack is an IT415 project for tracking relief goods distribution in Minda,
    insert into public.profiles (id, full_name, role)
    values ('ADMIN_AUTH_USER_UUID', 'Administrator', 'admin');
    ```
-5. Run [purok-directory.sql](supabase/purok-directory.sql) before deploying the Purok Directory. It creates an Admin-only catalog and imports the exact labels already in household records and Staff profiles. If Staff profiles need repair, run the repair below first so their assignments are included.
+5. Apply the Phase 3, 4, and 5 database setup below, in that order. Then run [purok-directory.sql](supabase/purok-directory.sql). It creates an Admin-only catalog and imports the exact labels already in household records and Staff profiles. If Staff profiles need repair, run the repair below first so their assignments are included.
 6. Sign in as Admin and open **Administration → Purok Directory** to add a purok. In **Staff management**, select it when creating a Staff account. Staff can then register households in their assigned purok.
 7. Run [household-registry-access.sql](supabase/household-registry-access.sql) to enable the read-only Admin Household Registry. Admins can search and review households across all puroks. Staff can add, edit, and delete records in their assigned purok, subject to the existing claim-history protections.
 8. Run [purok-renaming.sql](supabase/purok-renaming.sql) to enable **Rename** in the Purok Directory. It updates the name on linked household records, Staff assignments, and report scopes in one transaction.
@@ -98,7 +128,7 @@ Copy `.env.example` to the Git-ignored `.env.local` and set its values. Use a te
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key or publishable key |
-| `SUPABASE_SECRET_KEY` | Server-only Supabase secret or legacy service-role key for provisioning staff |
+| `SUPABASE_SECRET_KEY` | Server-only Supabase secret or legacy service-role key for staff provisioning, report storage, and the Admin cache |
 | `GEMINI_API_KEY` | Server-only key with access to Gemini 3.5 Flash-Lite for report generation |
 
 ## Vercel
