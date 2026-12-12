@@ -29,13 +29,15 @@ async function generateSummary(key: string, totals: ReportTotals) {
     packs_received, packs_distributed: packs_distributed_shared, packs_remaining: packs_remaining_shared,
     per_purok: [{ served, unserved }],
   };
+  const householdUnit = households === 1 ? "household" : "households";
+  const packUnit = packs_received === 1 ? "pack" : "packs";
   const coverageSentences = [
-    `Of ${households} registered households in this purok, ${served} were served and ${unserved} were unserved.`,
-    `This purok has ${households} registered households: ${served} served and ${unserved} unserved.`,
+    `Of ${households} registered ${householdUnit} in this purok, ${served} ${served === 1 ? "was" : "were"} served and ${unserved} ${unserved === 1 ? "was" : "were"} unserved.`,
+    `This purok has ${households} registered ${householdUnit}: ${served} served and ${unserved} unserved.`,
   ];
   const stockSentences = [
-    `Across the operation, ${packs_distributed_shared} of ${packs_received} packs were distributed, leaving ${packs_remaining_shared} remaining.`,
-    `Operation-wide stock totals: ${packs_received} packs received, ${packs_distributed_shared} distributed and ${packs_remaining_shared} remaining.`,
+    `Across the operation, ${packs_distributed_shared} of ${packs_received} ${packUnit} ${packs_distributed_shared === 1 ? "was" : "were"} distributed, leaving ${packs_remaining_shared} remaining.`,
+    `Operation-wide stock totals: ${packs_received} ${packUnit} received, ${packs_distributed_shared} distributed and ${packs_remaining_shared} remaining.`,
   ];
   try {
     const response = await fetch(modelUrl, {

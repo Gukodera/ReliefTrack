@@ -2,6 +2,8 @@
 
 ReliefTrack tracks household registrations, relief operations, claims, pack inventory, and reviewed distribution reports. It is an IT415 project for Davao del Norte State College by Prime Justin A. Borres, Harold Jay Maturan, and Jun Andre Rafinian. The workspace uses simulated data only.
 
+The Vercel deployment builds from `phase-1/`. For the current feature list, database migrations, setup commands, and environment variables, follow the [deployed app README](phase-1/README.md). This file retains the original app setup and the base Supabase schema.
+
 ## Local setup
 
 1. Use Node.js 22.11 or later. Run `npm ci`.
