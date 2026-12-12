@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import type { ActionResult } from "../../../../components/action-form";
 import { requireAdmin } from "../../../../lib/auth";
 import { claimsPath, householdsPath, puroksPath, staffPath } from "../../../../lib/records";
@@ -33,5 +32,20 @@ export async function savePurok(_previous: ActionResult, form: FormData): Promis
     revalidatePath(claimsPath);
     revalidatePath(reportsPath);
   }
-  redirect(puroksPath + "?saved=" + (renaming ? "updated" : "created"));
+  return { kind: "success", message: renaming ? "Purok renamed." : "Purok added." };
+}
+
+export async function deletePurok(_previous: ActionResult, form: FormData): Promise<ActionResult> {
+  const { db } = await requireAdmin();
+  const name = form.get("name");
+  if (typeof name !== "string" || !name.trim()) return { kind: "error", message: "Choose a purok to delete." };
+  const { data, error } = await db.rpc("delete_unused_purok", { target_name: name });
+  if (error?.code === "23503") return { kind: "error", message: "This purok is still assigned to staff or households." };
+  if (error?.code === "PT409") return { kind: "error", message: error.message };
+  if (error) return { kind: "error", message: "The purok could not be deleted. Try again." };
+  if (!data) return { kind: "error", message: "This purok is no longer in the directory." };
+
+  revalidatePath(puroksPath);
+  revalidatePath(staffPath);
+  return { kind: "success", message: "Purok deleted." };
 }

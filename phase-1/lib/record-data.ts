@@ -64,8 +64,8 @@ export async function listPurokDirectory(db: DB) {
 }
 
 export async function listStaffAssignments(db: DB) {
-  const rows = await readAll<{ id: string; full_name: string; assigned_purok: string }>((first, last) =>
-    db.from("profiles").select("id, full_name, assigned_purok").eq("role", "staff")
+  const rows = await readAll<{ id: string; full_name: string; assigned_purok: string; disabled_at: string | null }>((first, last) =>
+    db.from("profiles").select("id, full_name, assigned_purok, disabled_at").eq("role", "staff")
       .order("id").range(first, last));
   return rows?.sort((a, b) => a.full_name.localeCompare(b.full_name, "en-PH")) ?? null;
 }

@@ -6,6 +6,7 @@ import { ChevronRight, FlaskConical, Menu, PackageOpen, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ActionForm, type ActionResult } from "./action-form";
 import { ModuleNav } from "./module-nav";
+import { ToastProvider } from "./toast-provider";
 import { modules } from "../lib/modules";
 import { puroksPath, staffPath } from "../lib/records";
 
@@ -25,7 +26,7 @@ export function WorkspaceShell({ fullName, admin, purok, signOut, children }: {
   const initials = fullName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   const closeMenu = () => setMenuOpen(false);
 
-  return <div className="shell">
+  return <ToastProvider><div className="shell">
     <header className="workspace-bar">
       <button type="button" className="menu-toggle" aria-controls="workspace-sidebar" aria-expanded={menuOpen}
         aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(!menuOpen)}>
@@ -52,5 +53,5 @@ export function WorkspaceShell({ fullName, admin, purok, signOut, children }: {
       </div>
     </aside>
     <main className="workspace">{children}</main>
-  </div>;
+  </div></ToastProvider>;
 }

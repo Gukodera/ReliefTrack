@@ -23,11 +23,16 @@ export async function signIn(_previous: ActionResult, form: FormData): Promise<A
     return { kind: "error", message };
   }
 
-  const profile = await db.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  const profile = await db.from("profiles").select("disabled_at").eq("id", data.user.id).maybeSingle();
   if (!profile.data) {
     await db.auth.signOut({ scope: "local" });
     const message = profile.error ? "Your profile could not be loaded." : "An administrator needs to assign your ReliefTrack profile.";
     return { kind: "error", message };
+  }
+
+  if (profile.data.disabled_at) {
+    await db.auth.signOut({ scope: "local" });
+    return { kind: "error", message: "Your staff account is disabled. Contact an administrator." };
   }
 
   redirect("/");

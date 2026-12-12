@@ -1,31 +1,18 @@
-"use client";
+import { Trash2 } from "lucide-react";
+import type { ActionResult } from "./action-form";
+import { RecordDialog } from "./record-dialog";
 
-import { Pencil, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { useRef } from "react";
-import { ActionForm, type ActionResult } from "./action-form";
-
-export function RecordActions({ href, id, name, remove }: {
-  href: string;
+export function DeleteRecord({ id, name, remove, field = "id", title = "Delete this record?", description }: {
   id: string;
   name: string;
   remove: (previous: ActionResult, form: FormData) => Promise<ActionResult>;
+  field?: string;
+  title?: string;
+  description?: string;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  return <div className="record-actions">
-    <Link className="row-action" href={href + "?edit=" + id} aria-label={"Edit " + name}>
-      <Pencil size={15} aria-hidden />Edit
-    </Link>
-    <button type="button" className="row-action delete-action" aria-label={"Delete " + name} onClick={() => dialog.current?.showModal()}>
-      <Trash2 size={15} aria-hidden />
-    </button>
-    <dialog className="record-dialog" ref={dialog} aria-labelledby={"delete-" + id}>
-      <h2 id={"delete-" + id}>Delete this record?</h2>
-      <p>{name} will be removed from the list.</p>
-      <ActionForm action={remove} label="Confirm delete" pendingLabel="Deleting…">
-        <input type="hidden" name="id" value={id} />
-        <button type="button" className="quiet-button" onClick={() => dialog.current?.close()} autoFocus>Cancel</button>
-      </ActionForm>
-    </dialog>
-  </div>;
+  return <RecordDialog title={title} description={description ?? name + " will be removed from the list."}
+    trigger={<Trash2 size={15} aria-hidden />} triggerLabel={"Delete " + name} className="row-action delete-action"
+    action={remove} submitLabel="Confirm delete" pendingLabel="Deleting…" destructive>
+    <input type="hidden" name={field} value={id} />
+  </RecordDialog>;
 }

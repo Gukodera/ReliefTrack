@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import type { ActionResult } from "../../../components/action-form";
 import { requireAdmin, requireSession } from "../../../lib/auth";
 import { claimsPath, duplicateClaimMessage, householdsPath, maxPgInteger, operationsPath, sectors } from "../../../lib/records";
@@ -65,7 +64,7 @@ export async function saveHousehold(_previous: ActionResult, form: FormData): Pr
   revalidatePath(householdsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");
-  redirect(householdsPath + "?saved=" + (id ? "updated" : "created"));
+  return { kind: "success", message: id ? "Household updated." : "Household registered." };
 }
 
 export async function deleteHousehold(_previous: ActionResult, form: FormData): Promise<ActionResult> {
@@ -79,7 +78,7 @@ export async function deleteHousehold(_previous: ActionResult, form: FormData): 
   revalidatePath(householdsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");
-  redirect(householdsPath + "?deleted=1");
+  return { kind: "success", message: "Household deleted." };
 }
 
 export async function saveOperation(_previous: ActionResult, form: FormData): Promise<ActionResult> {
@@ -105,7 +104,7 @@ export async function saveOperation(_previous: ActionResult, form: FormData): Pr
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");
-  redirect(operationsPath + "?saved=" + (id ? "updated" : "created"));
+  return { kind: "success", message: id ? "Operation updated." : "Operation created." };
 }
 
 export async function deleteOperation(_previous: ActionResult, form: FormData): Promise<ActionResult> {
@@ -118,7 +117,7 @@ export async function deleteOperation(_previous: ActionResult, form: FormData): 
   revalidatePath(operationsPath);
   revalidatePath(claimsPath);
   revalidatePath("/");
-  redirect(operationsPath + "?deleted=1");
+  return { kind: "success", message: "Operation deleted." };
 }
 
 export async function recordClaim(_previous: ActionResult, form: FormData): Promise<ActionResult> {

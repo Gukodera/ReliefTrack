@@ -1,8 +1,8 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type RecordView = { edit?: string; new?: string; deleted?: string; saved?: string; q?: string; page?: string };
+export type RecordView = { edit?: string; new?: string; q?: string; page?: string };
 
 export function recordsPage<T>(rows: T[], view: RecordView, matches: (row: T, query: string) => boolean) {
   const query = typeof view.q === "string" ? view.q.trim().slice(0, 100) : "";
@@ -14,15 +14,14 @@ export function recordsPage<T>(rows: T[], view: RecordView, matches: (row: T, qu
   return { entries: filtered.slice(first, first + size), query, page, pages, count: filtered.length, first };
 }
 
-export function WorkspaceHeading({ title, subtitle, href, addLabel, editor }: {
-  title: string; subtitle: string; href: string; addLabel?: string; editor: boolean;
+export function WorkspaceHeading({ title, subtitle, action }: {
+  title: string; subtitle: string; action?: ReactNode;
 }) {
   return <header className="records-heading">
     <div>
-      {editor && <Link className="dashboard-link back-link" href={href}><ArrowLeft size={16} aria-hidden />Back to records</Link>}
       <h1>{title}</h1><p>{subtitle}</p>
     </div>
-    {!editor && addLabel && <Link className="primary-link" href={href + "?new=1"}><Plus size={18} aria-hidden />{addLabel}</Link>}
+    {action}
   </header>;
 }
 
@@ -56,10 +55,4 @@ export function RecordsList({ title, href, placeholder, empty, page, children }:
       </nav>}
     </footer>}
   </section>;
-}
-
-export function RecordFeedback({ view, name, created }: { view: RecordView; name: string; created: string }) {
-  const message = view.deleted === "1" ? name + " deleted." :
-    view.saved === "updated" ? name + " updated." : view.saved === "created" ? created : null;
-  return message && <p className="notice success" role="status">{message}</p>;
 }
