@@ -11,6 +11,7 @@ type Profile = {
   full_name: string;
   role: "admin" | "staff";
   assigned_purok: string | null;
+  disabled_at: string | null;
 };
 
 export const createSessionClient = cache(async () => {
@@ -41,9 +42,9 @@ export const getSession = cache(async () => {
   if (!user) return null;
 
   const { data: profile, error } = await db.from("profiles")
-    .select("id, full_name, role, assigned_purok").eq("id", user.id).maybeSingle<Profile>();
+    .select("id, full_name, role, assigned_purok, disabled_at").eq("id", user.id).maybeSingle<Profile>();
   if (error) throw new Error("Could not load your account profile.");
-  return profile ? { db, profile } : null;
+  return profile && !profile.disabled_at ? { db, profile } : null;
 });
 
 export async function requireSession() {
