@@ -4,7 +4,7 @@ import { DeleteRecord } from "../../../../components/record-actions";
 import { RecordDialog } from "../../../../components/record-dialog";
 import { RecordsList, WorkspaceHeading, recordsPage, type RecordView } from "../../../../components/records-workspace";
 import { requireAdmin } from "../../../../lib/auth";
-import { listPurokDirectory, listStaffAssignments } from "../../../../lib/record-data";
+import { listAdminPuroks, listStaffAssignments } from "../../../../lib/record-data";
 import { puroksPath, staffPath } from "../../../../lib/records";
 import { createStaff, deleteStaff, setStaffStatus, updateStaff } from "./actions";
 
@@ -12,7 +12,7 @@ export const metadata = { title: "Staff management" };
 
 export default async function StaffManagement({ searchParams }: { searchParams: Promise<RecordView> }) {
   const { db } = await requireAdmin();
-  const [view, puroks, staff] = await Promise.all([searchParams, listPurokDirectory(db), listStaffAssignments(db)]);
+  const [view, puroks, staff] = await Promise.all([searchParams, listAdminPuroks(), listStaffAssignments(db)]);
   const activeCount = staff?.filter(row => !row.disabled_at).length ?? 0;
   const page = recordsPage(staff ?? [], view, (row, query) =>
     [row.full_name, row.assigned_purok, row.disabled_at ? "Disabled" : "Active"]

@@ -29,6 +29,9 @@ ReliefTrack is an IT415 project for tracking relief goods distribution in Minda,
 8. Run [purok-renaming.sql](supabase/purok-renaming.sql) to enable **Rename** in the Purok Directory. It updates the name on linked household records, Staff assignments, and report scopes in one transaction.
 9. Run [staff-account-status.sql](supabase/staff-account-status.sql) before deploying Staff Management with account status controls. **Disable** blocks workspace and purok data access, including from existing sessions. **Re-enable** restores access with the same credentials. Staff records and their recorded work are retained.
 10. Run [admin-record-management.sql](supabase/admin-record-management.sql) after the purok renaming migration. Admins can update staff names and assignments and delete unused puroks or staff logins. Use **Disable** for staff with recorded work so that history stays linked to the account.
+11. Run [activity-log-and-cache.sql](supabase/activity-log-and-cache.sql) after the earlier migrations. **Administration → Activity Log** shows changes from the point the migration is applied, including staff status changes, claims recorded, and reports generated or verified. Database events without an attributed app user appear as **System**.
+
+Admin purok and operation lists use a two-minute server cache when the provisioning client is configured. In-app writes invalidate those lists immediately. Account authorization, household and claim reads, reports, and the Activity Log use live data.
 
 If Staff Management creates a login but sign-in asks for a ReliefTrack profile, run [repair-staff-profiles.sql](supabase/repair-staff-profiles.sql) in the SQL Editor for the Supabase project used by the app. It restores automatic profile creation and fills missing profiles for accounts with a name and purok already recorded by Staff Management. The staff member can then retry with the same email and password.
 

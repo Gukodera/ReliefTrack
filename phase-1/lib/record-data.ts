@@ -1,6 +1,7 @@
 import "server-only";
 import type { Claim, Household, HouseholdOption, Operation, OperationOption } from "./records";
-import type { requireSession } from "./auth";
+import { unstable_cache } from "next/cache";
+import { createProvisioningClient, requireAdmin, type requireSession } from "./auth";
 import type { DashboardHousehold, OperationStock } from "./dashboard";
 
 type DB = Awaited<ReturnType<typeof requireSession>>["db"];
@@ -25,7 +26,7 @@ export async function listHouseholds(db: DB) {
   return rows?.sort((a, b) => a.reference_code.localeCompare(b.reference_code)) ?? null;
 }
 
-export async function listOperations(db: DB) {
+async function listOperations(db: DB) {
   const rows = await readAll<Operation>((first, last) => db.from("relief_operations")
     .select("id, name, operation_date, source, items_per_pack, packs_received").order("id").range(first, last));
   return rows?.sort((a, b) => b.operation_date.localeCompare(a.operation_date) || a.name.localeCompare(b.name)) ?? null;
@@ -57,11 +58,37 @@ export async function listPuroks(db: DB) {
   return rows ? [...new Set(rows.map(row => row.purok))].sort((a, b) => a.localeCompare(b, "en-PH")) : null;
 }
 
-export async function listPurokDirectory(db: DB) {
+async function listPurokDirectory(db: DB) {
   const rows = await readAll<{ name: string }>((first, last) =>
     db.from("puroks").select("name").order("name").range(first, last));
   return rows?.map(row => row.name).sort((a, b) => a.localeCompare(b, "en-PH")) ?? null;
 }
+
+export const operationsCacheTag = "relieftrack-admin-operations";
+export const puroksCacheTag = "relieftrack-admin-puroks";
+
+function cacheAdminList<T>(read: (db: DB) => Promise<T | null>, tag: string) {
+  const cached = unstable_cache(async (projectUrl: string) => {
+    const db = createProvisioningClient();
+    if (!db || !projectUrl) throw new Error("Shared cache is unavailable.");
+    const records = await read(db);
+    if (records === null) throw new Error("The cached query failed.");
+    return records;
+  }, [tag], { tags: [tag], revalidate: 120 });
+
+  return async () => {
+    const { db } = await requireAdmin();
+    try {
+      return await cached(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+    } catch {
+      // Use the same Admin session when the service key or cache is unavailable.
+      return read(db);
+    }
+  };
+}
+
+export const listAdminOperations = cacheAdminList(listOperations, operationsCacheTag);
+export const listAdminPuroks = cacheAdminList(listPurokDirectory, puroksCacheTag);
 
 export async function listStaffAssignments(db: DB) {
   const rows = await readAll<{ id: string; full_name: string; assigned_purok: string; disabled_at: string | null }>((first, last) =>

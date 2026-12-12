@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { ActionResult } from "../../../../components/action-form";
 import { requireAdmin } from "../../../../lib/auth";
+import { puroksCacheTag } from "../../../../lib/record-data";
 import { claimsPath, householdsPath, puroksPath, staffPath } from "../../../../lib/records";
 import { reportsPath } from "../../../../lib/reports";
 
@@ -24,6 +25,7 @@ export async function savePurok(_previous: ActionResult, form: FormData): Promis
   if (error) return { kind: "error", message: "The purok could not be saved. Check the directory setup and try again." };
   if (renaming && data !== true) return { kind: "error", message: "The purok was already renamed. Return to the directory and choose it again." };
 
+  updateTag(puroksCacheTag);
   revalidatePath(puroksPath);
   revalidatePath(staffPath);
   if (renaming) {
@@ -45,6 +47,7 @@ export async function deletePurok(_previous: ActionResult, form: FormData): Prom
   if (error) return { kind: "error", message: "The purok could not be deleted. Try again." };
   if (!data) return { kind: "error", message: "This purok is no longer in the directory." };
 
+  updateTag(puroksCacheTag);
   revalidatePath(puroksPath);
   revalidatePath(staffPath);
   return { kind: "success", message: "Purok deleted." };

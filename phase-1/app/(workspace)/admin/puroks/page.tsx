@@ -4,7 +4,7 @@ import { DeleteRecord } from "../../../../components/record-actions";
 import { RecordDialog } from "../../../../components/record-dialog";
 import { RecordsList, WorkspaceHeading, recordsPage, type RecordView } from "../../../../components/records-workspace";
 import { requireAdmin } from "../../../../lib/auth";
-import { listPurokDirectory, listStaffAssignments } from "../../../../lib/record-data";
+import { listAdminPuroks, listStaffAssignments } from "../../../../lib/record-data";
 import { puroksPath, staffPath } from "../../../../lib/records";
 import { deletePurok, savePurok } from "./actions";
 
@@ -12,7 +12,7 @@ export const metadata = { title: "Purok Directory" };
 
 export default async function PurokDirectory({ searchParams }: { searchParams: Promise<RecordView> }) {
   const { db } = await requireAdmin();
-  const [view, puroks, staff] = await Promise.all([searchParams, listPurokDirectory(db), listStaffAssignments(db)]);
+  const [view, puroks, staff] = await Promise.all([searchParams, listAdminPuroks(), listStaffAssignments(db)]);
   const counts = new Map<string, number>();
   for (const row of staff ?? []) counts.set(row.assigned_purok, (counts.get(row.assigned_purok) ?? 0) + 1);
   const page = recordsPage(puroks ?? [], view, (purok, query) => purok.toLocaleLowerCase().includes(query));
